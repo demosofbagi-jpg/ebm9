@@ -1,0 +1,29 @@
+EBM-9 Rhythm Composer — install on Mac
+=======================================
+
+1. Unzip EBM-9-mac.zip (double-click it). You get a folder called EBM-9.
+
+2. Open Terminal (Spotlight: Cmd+Space, type "Terminal"), paste this whole line and press Return:
+
+cd ~/Downloads/EBM-9 && xattr -dr com.apple.quarantine . && mkdir -p ~/Library/Audio/Plug-Ins/Components ~/Library/Audio/Plug-Ins/VST3 && rm -rf ~/Library/Audio/Plug-Ins/Components/EBM-9.component ~/Library/Audio/Plug-Ins/VST3/EBM-9.vst3 && cp -R EBM-9.component ~/Library/Audio/Plug-Ins/Components/ && cp -R EBM-9.vst3 ~/Library/Audio/Plug-Ins/VST3/ && killall -9 AudioComponentRegistrar 2>/dev/null; echo "EBM-9 installed"
+
+   (If the EBM-9 folder is not in Downloads, change the first part to where it is.)
+   The xattr part tells macOS the plug-in is allowed to run: it is not signed by Apple's
+   paid developer programme, so without it Ableton would refuse to load it.
+
+3. In Ableton Live: Settings > Plug-Ins > turn on "Use Audio Units v2" and/or
+   "Use VST3 Plug-in System Folders", then click Rescan.
+   EBM-9 appears under Plug-Ins (Audio Units > EBM Instruments, or VST3 > EBM Instruments).
+
+4. Drag EBM-9 onto a MIDI track.
+
+Using it in Live
+- It follows Live's tempo and transport: press play in Live and the pattern runs in sync.
+  With Live stopped, the START / STOP key on the panel runs it from its own BPM.
+- MIDI notes trigger the drums too (General MIDI map): 36 kick, 38 snare, 39 clap,
+  42 closed hat, 46 open hat, 70 shaker, 45 tom, 56 cowbell, 76 zap.
+- Every knob, switch and the filter ribbon can be automated: click "Configure" on the
+  device, touch a knob, then draw automation in Live.
+- Patterns, banks, presets and settings are saved inside your Live set.
+
+EBM-9.app is a standalone version that runs without a DAW.

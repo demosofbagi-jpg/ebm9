@@ -1,0 +1,53 @@
+name: Build EBM-9 for Mac (AU + VST3)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Configure (universal: Apple Silicon + Intel)"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Sign (ad-hoc) and package
+        run: |
+          A=build/EBM9_artefacts/Release
+          mkdir -p dist/EBM-9
+          cp -R "$A/AU/EBM-9.component" "$A/VST3/EBM-9.vst3" dist/EBM-9/
+          cp -R "$A/Standalone/EBM-9.app" dist/EBM-9/
+          for b in dist/EBM-9/EBM-9.component dist/EBM-9/EBM-9.vst3 dist/EBM-9/EBM-9.app; do codesign --force --deep --sign - "$b"; done
+          cp INSTALL.txt dist/EBM-9/
+          cd dist && ditto -c -k --sequesterRsrc --keepParent EBM-9 EBM-9-mac.zip
+
+      - name: Validate the Audio Unit (auval)
+        continue-on-error: true
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R dist/EBM-9/EBM-9.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 3
+          auval -v aumu Ebm9 Ebmi
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: EBM-9-mac
+          path: dist/EBM-9-mac.zip
+
+      - name: Publish as a release (main branch)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: EBM-9 build ${{ github.run_number }}
+          body: Universal macOS build (Apple Silicon + Intel). Download EBM-9-mac.zip below, then follow INSTALL.txt inside it.
+          files: dist/EBM-9-mac.zip
